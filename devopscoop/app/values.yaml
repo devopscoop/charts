@@ -200,6 +200,32 @@ tolerations: []
 
 affinity: {}
 
+# How the pod resolves DNS. Leave empty for the Kubernetes default
+# (ClusterFirst: cluster DNS, with the cluster search domains and ndots:5).
+#   - Default: inherit the node's resolv.conf, skipping cluster DNS.
+#   - None: ignore both and use only what dnsConfig provides. dnsConfig must
+#     then list at least one nameserver, or the API server rejects the pod.
+# See: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-s-dns-policy
+dnsPolicy: ""
+
+# Extra resolver settings for the pod. With dnsPolicy "None" this is the whole
+# resolv.conf. With any other policy it is merged into the generated one:
+# nameservers and searches are appended, options override.
+# See: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-dns-config
+dnsConfig: {}
+# nameservers:
+#   - 1.1.1.1
+# searches:
+#   - example.com
+# options:
+#   - name: ndots
+#     value: "1"
+
+# Seconds the kubelet waits between SIGTERM and SIGKILL when stopping a pod.
+# Leave unset for the Kubernetes default (30). Raise it for workloads that
+# drain in-flight work on SIGTERM. 0 kills immediately.
+# terminationGracePeriodSeconds: 120
+
 # Environment variables
 # WARNING: never commit cleartext secrets to git! If you use `envSecret:` or `secrets:` below, it should be in a SOPS-encrypted file.
 # NOTE: These have to be strings. Even numbers have to be strings!

@@ -18,6 +18,7 @@ Use it to deploy web services, workers, and stateful workloads on Kubernetes.
 - Horizontal Pod Autoscaler
 - PodDisruptionBudget (auto-disabled when `replicaCount <= 1`)
 - ServiceAccount, volumes, probes, affinity, tolerations
+- Pod DNS (`dnsPolicy`, `dnsConfig`) and `terminationGracePeriodSeconds`
 - Rolling checksum annotations on config changes
 
 Full documentation in [`devopscoop/app/values.yaml`](devopscoop/app/values.yaml).
@@ -44,7 +45,7 @@ On other operating systems, install the tools listed above manually.
 ## Quick start
 
 ```sh
-helm install my-app oci://registry.gitlab.com/devopscoop/charts/app --version 0.11.1
+helm install my-app oci://registry.gitlab.com/devopscoop/charts/app --version 0.12.0
 ```
 
 See [Usage](#usage) for more deployment options.
@@ -71,7 +72,7 @@ spec:
   chart:
     spec:
       chart: app
-      version: 0.11.1
+      version: 0.12.0
       sourceRef:
         kind: HelmRepository
         name: devopscoop
@@ -83,7 +84,7 @@ spec:
 releases:
   - name: my-app
     chart: oci://registry.gitlab.com/devopscoop/charts/app
-    version: 0.11.1
+    version: 0.12.0
 ```
 
 ### Helm CLI
@@ -93,7 +94,7 @@ releases:
 helm install my-app oci://registry.gitlab.com/devopscoop/charts/app
 
 # Specific version
-helm install my-app oci://registry.gitlab.com/devopscoop/charts/app --version 0.11.1
+helm install my-app oci://registry.gitlab.com/devopscoop/charts/app --version 0.12.0
 ```
 
 ### Registries
