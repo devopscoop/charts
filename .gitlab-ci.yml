@@ -12,12 +12,14 @@ helm:
         - devopscoop/**/*
         - pipeline.sh
         - .gitlab-ci.yml
+        - artifacthub-repo.yml
       when: always
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       changes:
         - devopscoop/**/*
         - pipeline.sh
         - .gitlab-ci.yml
+        - artifacthub-repo.yml
       when: always
     - when: never
   script:
