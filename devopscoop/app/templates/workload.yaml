@@ -157,6 +157,17 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- with .Values.dnsPolicy }}
+      dnsPolicy: {{ . }}
+      {{- end }}
+      {{- with .Values.dnsConfig }}
+      dnsConfig:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- /* Not `with`: 0 is a valid grace period (kill immediately) and `with` would skip it. */}}
+      {{- if not (kindIs "invalid" .Values.terminationGracePeriodSeconds) }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      {{- end }}
   {{- if and (eq .Values.workloadType "StatefulSet") ((.Values.statefulSet).volumeClaimTemplates) }}
   volumeClaimTemplates:
     {{- toYaml .Values.statefulSet.volumeClaimTemplates | nindent 4 }}
