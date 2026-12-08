@@ -213,8 +213,9 @@ dnsPolicy: ""
 # nameservers and searches are appended, options override.
 # See: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-dns-config
 dnsConfig: {}
-# nameservers:
-#   - 1.1.1.1
+# nameservers:  # Quad9 (https://quad9.net), IPv4 and IPv6. Kubernetes allows at most 3.
+#   - 9.9.9.9
+#   - 2620:fe::fe
 # searches:
 #   - example.com
 # options:
