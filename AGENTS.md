@@ -36,13 +36,20 @@ There is no unit-test framework — `helm lint` plus rendering `test.values.yaml
 is the whole local test loop. When you add a value, add it to
 `devopscoop/app/test.values.yaml` too, or nothing will ever render that branch.
 
+`devopscoop/app/values.schema.json` is validated by Helm on every lint, template,
+install, and upgrade, before any template runs. It is deliberately permissive:
+it types the values the chart reads, leaves pass-through Kubernetes objects as
+bare `object`/`array`, and never sets `additionalProperties: false`. When you
+add a value, add it to the schema too, and don't tighten a type past what the
+templates already accept — that breaks existing users on upgrade.
+
 ## Architecture
 
 This repo contains a single Helm chart at `devopscoop/app/` — a generic, reusable application chart that extends the default `helm create` boilerplate.
 
 **Key design decisions:**
 
-- `workload.yaml` renders either a `Deployment` or `StatefulSet` based on `workloadType`. A `_helpers.tpl` validator fails fast on invalid values.
+- `workload.yaml` renders either a `Deployment` or `StatefulSet` based on `workloadType`. Invalid values fail fast: `values.schema.json` rejects them first, and a `_helpers.tpl` validator remains as a backstop for callers that skip schema validation.
 - Environment variables have four independent injection paths, all of which may be active at once: `envConfigMap`/`envSecret` auto-create a ConfigMap/Secret named `<fullname>-env` and wire `envFrom`; `envConfigMapName`/`envSecretName` reference externally-managed ones; `env` maps directly to the container spec. `secrets` (deprecated) creates a Secret and injects each key via `valueFrom.secretKeyRef`. Precedence follows Kubernetes, and `workload.yaml` emits the `envFrom` entries in the order that makes it work: external refs first, chart-managed `-env` refs last (later `envFrom` wins), and `env`/`secrets` entries beat everything in `envFrom`. When `envConfigMap`, `envSecret`, or `secrets` is set, a checksum annotation is added to the workload so pods roll automatically on config changes.
 - `poddisruptionbudget.yaml` only renders when `podDisruptionBudget.enabled` is true **and** `replicaCount > 1` — a single-replica PDB would block voluntary disruptions entirely.
 - The headless Service (`headless-service.yaml`) is auto-created for StatefulSets with a default name of `<fullname>-headless`, overridable via `statefulSet.serviceName`.
@@ -52,7 +59,7 @@ This repo contains a single Helm chart at `devopscoop/app/` — a generic, reusa
 
 **Design rationale (`arguments/`):**
 
-- The `arguments/*.argdown` files are [Argdown](https://argdown.org/) argument maps capturing the reasoning behind contested design decisions (e.g. `envFrom` vs `env`, one Helm release per Deployment). Read them before reopening a settled debate, and add a new map when making a similarly contested call.
+- The `arguments/*.argdown` files are [Argdown](https://argdown.org/) argument maps capturing the reasoning behind contested design decisions (e.g. `envFrom` vs `env`, one Helm release per Deployment, cosign vs PGP chart signing). Read them before reopening a settled debate, and add a new map when making a similarly contested call.
 
 **Versioning:**
 
@@ -69,6 +76,7 @@ This repo contains a single Helm chart at `devopscoop/app/` — a generic, reusa
 - `push-rc`: packages with a calver suffix (`<version>-rc.<timestamp>`) and pushes to the OCI registry. Runs on pull/merge requests.
 - `push`: packages with the exact `version` from `Chart.yaml` and pushes. Skips if that version already exists in the registry. Runs on merges to `main`.
 - Runs on GitHub Actions, GitLab CI, and Woodpecker CI — all call the same `pipeline.sh` script. The registries are `ghcr.io`, `registry.gitlab.com`, and `codeberg.org` respectively. Each CI config's only job is to export the four env vars `pipeline.sh` reads — `helm_registry`, `helm_username`, `helm_password`, `registry_namespace` — and then call it. The script runs under `set -Eeuo pipefail`, so a missing one is a hard failure; it also logs into the registry, so don't run it locally without meaning to.
+- Charts are signed with cosign (keyless) on GitHub and GitLab, whose CI configs export `cosign_sign=true` and grant an OIDC token (`id-token: write`; `id_tokens.SIGSTORE_ID_TOKEN`). Woodpecker has no such token, so Codeberg charts are unsigned. `pipeline.sh` installs a version- and checksum-pinned cosign, and signs by digest only when no valid signature exists, so signing also runs (and heals) when the push was skipped. Each signature adds a `sha256-<digest>` tag next to the chart. Rationale: `arguments/cosign-vs-pgp.argdown`.
 - Both `push` modes also `oras push` `artifacthub-repo.yml` under the reserved `artifacthub.io` tag, because OCI registries have no raw-file URL for ArtifactHub to read.
 - The chart list in `pipeline.sh` is a hardcoded one-element loop (`for chart in devopscoop/app`). A second chart means editing that loop and the `helm lint` line above it.
 - `.github/workflows/claude.yml` and `claude-code-review.yml` run this repo's Claude Code automation. They pin the action to a SHA and the model/effort via `claude_args` so CI doesn't drift with CLI defaults — keep both pinned when editing.

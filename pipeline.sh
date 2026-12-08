@@ -21,6 +21,21 @@ fi
 # oras keeps its credential store separate from helm's, so log in again.
 echo "$helm_password" | oras login -u "$helm_username" --password-stdin "$helm_registry"
 
+# Chart signing is opt-in per CI: the CI config exports cosign_sign=true when it
+# can hand cosign an OIDC identity token for keyless signing (GitHub Actions
+# and GitLab CI can; Woodpecker cannot, so Codeberg charts are unsigned).
+# cosign is pinned by version and checksum, and keeps its own registry login.
+if [[ ${cosign_sign:-} == 'true' ]]; then
+  if ! command -v cosign &> /dev/null; then
+    cosign_version="3.1.6"
+    cosign_sha256="318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6"
+    wget -q -O /usr/local/bin/cosign "https://github.com/sigstore/cosign/releases/download/v${cosign_version}/cosign-linux-amd64"
+    echo "${cosign_sha256}  /usr/local/bin/cosign" | sha256sum -c -
+    chmod +x /usr/local/bin/cosign
+  fi
+  echo "$helm_password" | cosign login -u "$helm_username" --password-stdin "$helm_registry"
+fi
+
 #helm lint ${registry_namespace}/*
 helm lint "devopscoop/app"
 
@@ -43,6 +58,22 @@ for chart in devopscoop/app; do
   else
     if [[ $arg == 'push' || $arg == 'push-rc' ]]; then
       helm push "${chart_name}-${chart_version}.tgz" "oci://${helm_registry}/${registry_namespace}"
+    fi
+  fi
+
+  # Sign the chart with cosign (keyless). The signature is stored next to the
+  # chart in the registry and doesn't change the chart's digest. This runs even
+  # when the push above was skipped, and signs only if no valid signature is
+  # found, so a run that failed between push and sign heals on retry instead of
+  # leaving that version unsigned forever. The verify here only asks "is there
+  # any valid Sigstore signature"; consumers should pin the identity.
+  if [[ ${cosign_sign:-} == 'true' && ( $arg == 'push' || $arg == 'push-rc' ) ]]; then
+    chart_ref="${helm_registry}/${registry_namespace}/${chart_name}"
+    chart_digest=$(oras resolve "${chart_ref}:${chart_version}")
+    if cosign verify --certificate-identity-regexp '.*' --certificate-oidc-issuer-regexp '.*' "${chart_ref}@${chart_digest}" &> /dev/null; then
+      echo "Chart ${chart_name} version ${chart_version} is already signed."
+    else
+      cosign sign --yes "${chart_ref}@${chart_digest}"
     fi
   fi
 

@@ -1,0 +1,12 @@
+[Sign charts with cosign instead of PGP]: We should sign published charts with keyless [cosign](https://docs.sigstore.dev/cosign/) signatures instead of Helm's PGP provenance (`.prov`) files.
+  + <No key to manage>: Keyless signing uses a short-lived certificate tied to the CI job's OIDC identity. PGP needs a long-lived private key and passphrase stored as a secret in every CI, plus rotation, expiry, and a hosted public key.
+    + <Leak blast radius>: A leaked PGP key lets anyone sign as us until every user drops it. There is no long-lived cosign key to leak.
+  + <Reproducible builds>: A cosign signature is a separate artifact, so the chart and its manifest keep the same digest in every registry. A `.prov` layer carries a per-CI signature timestamp, which makes manifest digests differ again.
+  + <Flux>: Flux verifies cosign signatures on OCI charts natively, and Flux is the first usage example in the README.
+  + <ArtifactHub>: ArtifactHub shows the signed badge for either method, so the badge doesn't decide it.
+  - <helm --verify>: `helm pull --verify` and `helm install --verify` only understand PGP provenance. Cosign users need the `cosign` CLI or a policy controller.
+    - <Extra setup either way>: PGP verification also needs a manual step: importing our public key into a keyring.
+  - <Codeberg>: Keyless signing needs an OIDC token from the CI. Woodpecker doesn't offer one, so Codeberg charts are unsigned. PGP would work the same on all three.
+    - <Key-based fallback>: Codeberg could be signed with a stored cosign key later, at the cost of one secret.
+  - <Public log>: Keyless signing records the repository and workflow identity in a public transparency log forever.
+    - <Already public>: The repository and its workflows are public anyway.

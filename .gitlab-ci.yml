@@ -6,6 +6,10 @@ helm:
   image:
     name: alpine/helm:4.3.2@sha256:a3b9d617c0c30a6c488cebb429c4ba83995a26dc2184599af5fd408a361b2e67
     entrypoint: ["/bin/sh", "-c"]
+  # cosign reads SIGSTORE_ID_TOKEN for keyless chart signing.
+  id_tokens:
+    SIGSTORE_ID_TOKEN:
+      aud: sigstore
   rules:
     - if: '$CI_MERGE_REQUEST_ID'
       changes:
@@ -27,6 +31,7 @@ helm:
     - export helm_username="$CI_REGISTRY_USER"
     - export helm_password="$CI_REGISTRY_PASSWORD"
     - export registry_namespace="$CI_PROJECT_PATH"
+    - export cosign_sign="true"
     - |
       if [ -n "$CI_MERGE_REQUEST_ID" ]; then
         ./pipeline.sh push-rc
