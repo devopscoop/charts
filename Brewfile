@@ -6,7 +6,7 @@
 # bash - pipeline.sh uses `#!/usr/bin/env bash`
 brew "bash"
 
-# git - cloning and the contribution workflow
+# git - cloning, the contribution workflow, and the commit time pipeline.sh reads
 brew "git"
 
 # helm - linting, templating, packaging, and installing the charts
