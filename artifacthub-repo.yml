@@ -1,10 +1,12 @@
 # ArtifactHUB repository metadata
 #
-# After registering this repo on https://artifacthub.io, ArtifactHUB will
-# provide a repositoryID to insert below. The owners list here must match
-# the owners registered on ArtifactHUB for ownership verification.
+# repositoryID is the ID ArtifactHUB assigned when this repo was registered on
+# https://artifacthub.io (shown in the control panel). It changes if the repo
+# is deleted and re-added there, and the verified publisher check fails until
+# this file matches again. The owners list must match the owners registered on
+# ArtifactHUB for ownership verification.
 ---
-repositoryID: "9b5b948d-91e0-410e-97c1-9b3bba428918"
+repositoryID: "d3e378b6-cce1-4695-abf5-bd8488a2550e"
 owners:
   - name: devopscoop
     email: artifacthub.io-admins@devops.coop
