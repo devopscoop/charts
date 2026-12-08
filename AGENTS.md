@@ -36,13 +36,20 @@ There is no unit-test framework — `helm lint` plus rendering `test.values.yaml
 is the whole local test loop. When you add a value, add it to
 `devopscoop/app/test.values.yaml` too, or nothing will ever render that branch.
 
+`devopscoop/app/values.schema.json` is validated by Helm on every lint, template,
+install, and upgrade, before any template runs. It is deliberately permissive:
+it types the values the chart reads, leaves pass-through Kubernetes objects as
+bare `object`/`array`, and never sets `additionalProperties: false`. When you
+add a value, add it to the schema too, and don't tighten a type past what the
+templates already accept — that breaks existing users on upgrade.
+
 ## Architecture
 
 This repo contains a single Helm chart at `devopscoop/app/` — a generic, reusable application chart that extends the default `helm create` boilerplate.
 
 **Key design decisions:**
 
-- `workload.yaml` renders either a `Deployment` or `StatefulSet` based on `workloadType`. A `_helpers.tpl` validator fails fast on invalid values.
+- `workload.yaml` renders either a `Deployment` or `StatefulSet` based on `workloadType`. Invalid values fail fast: `values.schema.json` rejects them first, and a `_helpers.tpl` validator remains as a backstop for callers that skip schema validation.
 - Environment variables have four independent injection paths, all of which may be active at once: `envConfigMap`/`envSecret` auto-create a ConfigMap/Secret named `<fullname>-env` and wire `envFrom`; `envConfigMapName`/`envSecretName` reference externally-managed ones; `env` maps directly to the container spec. `secrets` (deprecated) creates a Secret and injects each key via `valueFrom.secretKeyRef`. Precedence follows Kubernetes, and `workload.yaml` emits the `envFrom` entries in the order that makes it work: external refs first, chart-managed `-env` refs last (later `envFrom` wins), and `env`/`secrets` entries beat everything in `envFrom`. When `envConfigMap`, `envSecret`, or `secrets` is set, a checksum annotation is added to the workload so pods roll automatically on config changes.
 - `poddisruptionbudget.yaml` only renders when `podDisruptionBudget.enabled` is true **and** `replicaCount > 1` — a single-replica PDB would block voluntary disruptions entirely.
 - The headless Service (`headless-service.yaml`) is auto-created for StatefulSets with a default name of `<fullname>-headless`, overridable via `statefulSet.serviceName`.
