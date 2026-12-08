@@ -1,0 +1,42 @@
+# app
+
+A generic application chart that extends the default `helm create` boilerplate.
+Use it to deploy web services, workers, and stateful workloads on Kubernetes.
+
+## Features
+
+- `Deployment` or `StatefulSet` via `workloadType`
+- Init containers, custom command/args
+- Multiple env-var injection patterns (`envConfigMap`, `envSecret`, `env`, `secrets`)
+- Ingress and Gateway API HTTPRoute (independent toggles)
+- Horizontal Pod Autoscaler
+- PodDisruptionBudget (auto-disabled when `replicaCount <= 1`)
+- ServiceAccount, volumes, probes, affinity, tolerations
+- Pod DNS (`dnsPolicy`, `dnsConfig`) and `terminationGracePeriodSeconds`
+- Rolling checksum annotations on config changes
+
+## Install
+
+```sh
+helm install my-app oci://registry.gitlab.com/devopscoop/charts/app \
+  --set image.repository=your-app \
+  --set image.tag=1.2.3
+```
+
+The chart is also published to `oci://ghcr.io/devopscoop/charts/app` and
+`oci://codeberg.org/devopscoop/charts/app`.
+
+## Configuration
+
+Every value is documented in
+[`values.yaml`](https://gitlab.com/devopscoop/charts/-/blob/main/devopscoop/app/values.yaml).
+To see the defaults for the version you are installing:
+
+```sh
+helm show values oci://registry.gitlab.com/devopscoop/charts/app
+```
+
+## More
+
+FluxCD and Helmfile examples, design rationale, and contribution guidelines
+are in the [source repository](https://gitlab.com/devopscoop/charts).
