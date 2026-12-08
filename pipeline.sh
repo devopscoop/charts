@@ -36,6 +36,20 @@ if [[ ${cosign_sign:-} == 'true' ]]; then
   echo "$helm_password" | cosign login -u "$helm_username" --password-stdin "$helm_registry"
 fi
 
+# Reproducible builds: every CI should produce a byte-identical chart for the
+# same commit, so the digests match across registries. Two timestamps get in
+# the way, and both are pinned to the commit time:
+#   - `helm package` stamps each file in the tarball with its mtime (checkout
+#     time on the runner) unless SOURCE_DATE_EPOCH is set.
+#   - `helm push` sets the manifest's org.opencontainers.image.created
+#     annotation from the .tgz file's mtime, rendered in the local timezone -
+#     hence the `touch` before the push below, and TZ=UTC.
+# safe.directory is passed inline because CI checkouts are often owned by a
+# different user than the one running this script, which git refuses to read.
+export TZ=UTC
+SOURCE_DATE_EPOCH="$(git -c safe.directory="$PWD" log -1 --no-show-signature --format=%ct)"
+export SOURCE_DATE_EPOCH
+
 #helm lint ${registry_namespace}/*
 helm lint "devopscoop/app"
 
@@ -57,6 +71,7 @@ for chart in devopscoop/app; do
     echo -e "\e[31mWARNING: Chart ${chart_name} version ${chart_version} already exists in the repository.\nThis means that the chart's code has not changed, or you forgot to update the version in Chart.yaml.\e[0m"
   else
     if [[ $arg == 'push' || $arg == 'push-rc' ]]; then
+      touch -d "@${SOURCE_DATE_EPOCH}" "${chart_name}-${chart_version}.tgz"
       helm push "${chart_name}-${chart_version}.tgz" "oci://${helm_registry}/${registry_namespace}"
     fi
   fi
