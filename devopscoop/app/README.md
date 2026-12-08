@@ -36,6 +36,23 @@ To see the defaults for the version you are installing:
 helm show values oci://registry.gitlab.com/devopscoop/charts/app
 ```
 
+## Verify
+
+Charts on GitHub and GitLab are signed with [cosign](https://docs.sigstore.dev/cosign/)
+(keyless) from version 1.0.2. Charts on Codeberg are not signed.
+
+```sh
+# GitHub
+cosign verify ghcr.io/devopscoop/charts/app:<version> \
+  --certificate-identity https://github.com/devopscoop/charts/.github/workflows/helm.yaml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+
+# GitLab
+cosign verify registry.gitlab.com/devopscoop/charts/app:<version> \
+  --certificate-identity https://gitlab.com/devopscoop/charts//.gitlab-ci.yml@refs/heads/main \
+  --certificate-oidc-issuer https://gitlab.com
+```
+
 ## More
 
 FluxCD and Helmfile examples, design rationale, and contribution guidelines
