@@ -1,4 +1,5 @@
 {{- include "app.validateWorkloadType" . -}}
+{{- include "app.validateAutoscaling" . -}}
 apiVersion: apps/v1
 {{- if eq .Values.workloadType "StatefulSet" }}
 kind: StatefulSet
@@ -10,7 +11,8 @@ metadata:
   labels:
     {{- include "app.labels" . | nindent 4 }}
 spec:
-  {{- if not .Values.autoscaling.enabled }}
+  {{- /* An autoscaler owns the count: the chart's HPA (enabled) or one managed outside the chart (external). */}}
+  {{- if not (or .Values.autoscaling.enabled .Values.autoscaling.external) }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:

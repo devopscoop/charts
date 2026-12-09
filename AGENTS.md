@@ -22,8 +22,14 @@ helm template devopscoop/app -f devopscoop/app/test.values.yaml \
 # Render one template while iterating on it
 helm template devopscoop/app -f devopscoop/app/test.values.yaml -s templates/workload.yaml
 
-# Exercise the fail-fast validator (must abort, not render)
+# Exercise the fail-fast validators (must abort, not render)
 helm template devopscoop/app --set workloadType=DaemonSet
+helm template devopscoop/app --set autoscaling.enabled=true --set autoscaling.external=true
+
+# test.values.yaml leaves both autoscaling modes off. Cover them with overrides:
+# enabled renders the HPA, external only drops `replicas` from the workload.
+helm template devopscoop/app -f devopscoop/app/test.values.yaml --set autoscaling.enabled=true
+helm template devopscoop/app -f devopscoop/app/test.values.yaml --set autoscaling.external=true
 
 # Diff against a vanilla helm create output to spot unintentional drift
 cd /tmp && helm create app && cd - && diff -r -y -w -W 240 --color=always /tmp/app devopscoop/app/ | less -R
@@ -51,6 +57,7 @@ This repo contains a single Helm chart at `devopscoop/app/` — a generic, reusa
 
 - `workload.yaml` renders either a `Deployment` or `StatefulSet` based on `workloadType`. Invalid values fail fast: `values.schema.json` rejects them first, and a `_helpers.tpl` validator remains as a backstop for callers that skip schema validation.
 - Environment variables have four independent injection paths, all of which may be active at once: `envConfigMap`/`envSecret` auto-create a ConfigMap/Secret named `<fullname>-env` and wire `envFrom`; `envConfigMapName`/`envSecretName` reference externally-managed ones; `env` maps directly to the container spec. `secrets` (deprecated) creates a Secret and injects each key via `valueFrom.secretKeyRef`. Precedence follows Kubernetes, and `workload.yaml` emits the `envFrom` entries in the order that makes it work: external refs first, chart-managed `-env` refs last (later `envFrom` wins), and `env`/`secrets` entries beat everything in `envFrom`. When `envConfigMap`, `envSecret`, or `secrets` is set, a checksum annotation is added to the workload so pods roll automatically on config changes.
+- The workload's `replicas` field is left out whenever an autoscaler owns the count: `autoscaling.enabled` (the chart renders its own HPA) or `autoscaling.external` (something outside the chart scales it, e.g. a KEDA ScaledObject; the chart renders no HPA). Otherwise every `helm upgrade` would reset the workload to `replicaCount`. The two are mutually exclusive, enforced by a `_helpers.tpl` validator. Rationale: `arguments/external-autoscaler.argdown`.
 - `poddisruptionbudget.yaml` only renders when `podDisruptionBudget.enabled` is true **and** `replicaCount > 1` — a single-replica PDB would block voluntary disruptions entirely.
 - The headless Service (`headless-service.yaml`) is auto-created for StatefulSets with a default name of `<fullname>-headless`, overridable via `statefulSet.serviceName`.
 - Ingress (`ingress.yaml`, `ingress.enabled`) and Gateway API (`httproute.yaml`, `httpRoute.enabled`) are independent toggles — pick one depending on the cluster. The Ingress template stays compatible with pre-1.18 clusters by setting the legacy `kubernetes.io/ingress.class` annotation when `ingress.className` is given.

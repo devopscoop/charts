@@ -1,0 +1,9 @@
+[autoscaling.external flag]: When something outside the chart scales the workload (a KEDA ScaledObject, a hand-written HPA), the user sets `autoscaling.external: true`. The chart then leaves `replicas` out of the workload and renders no HPA.
+  + [Upgrades stop resetting the count]: With `replicas` in the manifest, every `helm upgrade` writes `replicaCount` back, scaling a busy workload down mid-backlog. Without this value the only fix is a post-render patch.
+  + [Explicit]: A boolean says what is going on and is easy to type in `values.schema.json`.
+  - [Just set replicaCount to null]: A null `replicaCount` could mean "omit the field", with no new value.
+    - [Nulls are fragile]: Helm treats a null as "delete this key" when merging values, so whether it survives depends on how many values sources are layered and on the tool doing the merging. `replicaCount` also gates the PodDisruptionBudget, which would need a second meaning for null.
+  - [Just use autoscaling.enabled]: It already drops `replicas`.
+    - [Two autoscalers]: It also renders the chart's HPA, which would fight the external one over the same workload.
+  - [Ship a ScaledObject template]: The chart could create the KEDA ScaledObject itself.
+    - [Too much surface]: That ties the chart to KEDA's CRDs and trigger schema, and does nothing for people who bring their own HPA. It can be added later on top of this flag.

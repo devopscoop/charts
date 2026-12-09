@@ -180,11 +180,22 @@ readinessProbe:
 
 # This section is for setting up autoscaling more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/
 autoscaling:
+  # Render this chart's HorizontalPodAutoscaler, configured by the settings below.
   enabled: false
   minReplicas: 1
   maxReplicas: 100
   targetCPUUtilizationPercentage: 80
   # targetMemoryUtilizationPercentage: 80
+  # Set to true when something outside this chart scales the workload: a KEDA
+  # ScaledObject, or an HPA you manage yourself. The chart then leaves
+  # `replicas` out of the workload and renders no HPA of its own. Without it,
+  # every `helm upgrade` writes `replicas: <replicaCount>` back and resets the
+  # workload to that count, even while the autoscaler has it scaled up.
+  # Mutually exclusive with `enabled`. replicaCount is then only used to
+  # decide whether the PodDisruptionBudget renders. The first upgrade that
+  # turns this on makes Kubernetes default `replicas` to 1 once, until the
+  # autoscaler corrects it.
+  external: false
 
 # Additional volumes on the output workload definition.
 volumes: []
