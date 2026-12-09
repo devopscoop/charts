@@ -1,3 +1,9 @@
+{{- if eq .Values.image.repository "your-app" }}
+WARNING: image.repository is still the placeholder "your-app", which is not a
+real image. The pod will fail to pull it. Set image.repository and image.tag to
+your own application's image.
+
+{{ end -}}
 1. Get the application URL by running these commands:
 {{- if .Values.httpRoute.enabled }}
 {{- if .Values.httpRoute.hostnames }}
