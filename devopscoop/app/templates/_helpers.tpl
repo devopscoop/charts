@@ -74,3 +74,13 @@ Validate workloadType value
 {{- fail (printf "Invalid workloadType %q. Must be one of: %s" .Values.workloadType (join ", " $valid)) -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Validate autoscaling: the chart's own HPA and an external autoscaler would both
+try to own the workload's replica count.
+*/}}
+{{- define "app.validateAutoscaling" -}}
+{{- if and .Values.autoscaling.enabled .Values.autoscaling.external -}}
+{{- fail "autoscaling.enabled and autoscaling.external are mutually exclusive: enabled renders this chart's HorizontalPodAutoscaler, external hands the replica count to an autoscaler managed outside the chart (e.g. a KEDA ScaledObject)." -}}
+{{- end -}}
+{{- end -}}

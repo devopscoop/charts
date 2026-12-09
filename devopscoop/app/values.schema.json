@@ -213,6 +213,9 @@
         },
         "targetMemoryUtilizationPercentage": {
           "type": "integer"
+        },
+        "external": {
+          "type": "boolean"
         }
       }
     },
