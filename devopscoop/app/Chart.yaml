@@ -17,7 +17,7 @@ type: application
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
 # Versions are expected to follow Semantic Versioning (https://semver.org/)
-version: 2.0.0
+version: 1.1.0
 
 # This is the version number of the application being deployed. This version number should be
 # incremented each time you make changes to the application. Versions are not expected to
@@ -30,10 +30,10 @@ maintainers:
   - name: devopscoop
     url: https://devops.coop
 annotations:
-  # The default image is a placeholder that doesn't exist in any registry.
+  # The default image is a placeholder on a registry host that cannot exist.
   # Listing it here as whitelisted tells ArtifactHub not to try to scan it.
   # Keep it in sync with image.repository in values.yaml and appVersion above.
   artifacthub.io/images: |
     - name: your-app
-      image: your-app:1.2.3
+      image: registry.invalid/your-app:1.2.3
       whitelisted: true

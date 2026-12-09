@@ -45,7 +45,7 @@ On other operating systems, install the tools listed above manually.
 ## Quick start
 
 ```sh
-helm install my-app oci://registry.gitlab.com/devopscoop/charts/app --version 2.0.0
+helm install my-app oci://registry.gitlab.com/devopscoop/charts/app --version 1.1.0
 ```
 
 See [Usage](#usage) for more deployment options.
@@ -72,7 +72,7 @@ spec:
   chart:
     spec:
       chart: app
-      version: 2.0.0
+      version: 1.1.0
       sourceRef:
         kind: HelmRepository
         name: devopscoop
@@ -84,7 +84,7 @@ spec:
 releases:
   - name: my-app
     chart: oci://registry.gitlab.com/devopscoop/charts/app
-    version: 2.0.0
+    version: 1.1.0
 ```
 
 ### Helm CLI
@@ -94,7 +94,7 @@ releases:
 helm install my-app oci://registry.gitlab.com/devopscoop/charts/app
 
 # Specific version
-helm install my-app oci://registry.gitlab.com/devopscoop/charts/app --version 2.0.0
+helm install my-app oci://registry.gitlab.com/devopscoop/charts/app --version 1.1.0
 ```
 
 ### Registries

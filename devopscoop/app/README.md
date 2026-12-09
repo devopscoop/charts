@@ -19,12 +19,13 @@ Use it to deploy web services, workers, and stateful workloads on Kubernetes.
 
 ```sh
 helm install my-app oci://registry.gitlab.com/devopscoop/charts/app \
-  --set image.repository=your-app \
+  --set image.repository=registry.example.com/your-app \
   --set image.tag=1.2.3
 ```
 
-`your-app` is the chart's placeholder default, not a real image. Set
-`image.repository` and `image.tag` to your own application's image.
+You must set `image.repository` and `image.tag` to your own application's
+image. The chart's default, `registry.invalid/your-app`, is a placeholder on a
+reserved domain that can never resolve, so it cannot be pulled.
 
 The chart is also published to `oci://ghcr.io/devopscoop/charts/app` and
 `oci://codeberg.org/devopscoop/charts/app`.
