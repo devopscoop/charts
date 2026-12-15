@@ -4,7 +4,7 @@ stages:
 helm:
   stage: publish
   image:
-    name: alpine/helm:4.3.2@sha256:a3b9d617c0c30a6c488cebb429c4ba83995a26dc2184599af5fd408a361b2e67
+    name: alpine/helm:4.3.3@sha256:7a67b35df96f2ebc295072d4748a82853224c8ea70eed5aaddc107482d0589ba
     entrypoint: ["/bin/sh", "-c"]
   # cosign reads SIGSTORE_ID_TOKEN for keyless chart signing.
   id_tokens:
