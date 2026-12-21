@@ -243,6 +243,12 @@
     "affinity": {
       "type": "object"
     },
+    "topologySpreadConstraints": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
     "dnsPolicy": {
       "type": "string",
       "enum": [
