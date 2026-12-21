@@ -11,7 +11,7 @@ Use it to deploy web services, workers, and stateful workloads on Kubernetes.
 - Ingress and Gateway API HTTPRoute (independent toggles)
 - Horizontal Pod Autoscaler
 - PodDisruptionBudget (auto-disabled when `replicaCount <= 1`)
-- ServiceAccount, volumes, probes, affinity, tolerations
+- ServiceAccount, volumes, probes, affinity, tolerations, topology spread constraints
 - Pod DNS (`dnsPolicy`, `dnsConfig`) and `terminationGracePeriodSeconds`
 - Rolling checksum annotations on config changes
 

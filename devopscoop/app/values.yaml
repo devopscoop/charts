@@ -216,6 +216,26 @@ tolerations: []
 
 affinity: {}
 
+# Spread the pods across nodes, zones, or any other node label. Empty leaves
+# the scheduler's cluster default in place: soft spreading by hostname
+# (maxSkew 3) and zone (maxSkew 5). Karpenter ignores that default when it
+# sizes new nodes, so set a constraint here when the replicas must not share
+# one. A constraint without a labelSelector gets this release's selector
+# labels, so it counts only this app's pods. Set labelSelector to count
+# something else.
+# See: https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/
+topologySpreadConstraints: []
+# - maxSkew: 1
+#   topologyKey: kubernetes.io/hostname
+#   whenUnsatisfiable: ScheduleAnyway
+# - maxSkew: 1
+#   topologyKey: topology.kubernetes.io/zone
+#   whenUnsatisfiable: ScheduleAnyway
+#   # Deployments only: count just the pods of the current rollout, so old
+#   # pods on their way out don't skew where new ones land.
+#   matchLabelKeys:
+#     - pod-template-hash
+
 # How the pod resolves DNS. Leave empty for the Kubernetes default
 # (ClusterFirst: cluster DNS, with the cluster search domains and ndots:5).
 #   - Default: inherit the node's resolv.conf, skipping cluster DNS.
